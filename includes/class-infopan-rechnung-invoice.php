@@ -57,9 +57,30 @@ class Infopan_Rechnung_Invoice {
 	 * @return int Invoice ID or 0.
 	 */
 	public static function active_invoice_id( $order_id ) {
+		return self::active_document_id( $order_id, 'rechnung' );
+	}
+
+	/**
+	 * Active (not cancelled) document of a type for an order.
+	 *
+	 * @param int    $order_id Order ID.
+	 * @param string $type     rechnung|lieferschein.
+	 * @return int Document ID or 0.
+	 */
+	public static function active_document_id( $order_id, $type ) {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
-		return absint( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE order_id = %d AND invoice_type = 'rechnung' AND status != 'cancelled' ORDER BY id DESC LIMIT 1", self::table(), absint( $order_id ) ) ) );
+		return absint( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE order_id = %d AND invoice_type = %s AND status != 'cancelled' ORDER BY id DESC LIMIT 1", self::table(), absint( $order_id ), self::doc_type( $type ) ) ) );
+	}
+
+	/**
+	 * Document types of this plugin (same keys as Pro).
+	 *
+	 * @param string $type Type.
+	 * @return string
+	 */
+	public static function doc_type( $type ) {
+		return 'lieferschein' === $type ? 'lieferschein' : 'rechnung';
 	}
 
 	/**
@@ -86,9 +107,30 @@ class Infopan_Rechnung_Invoice {
 	 * @return int|WP_Error Invoice ID.
 	 */
 	public static function create_for_order( $order_id ) {
+		return self::create_document( $order_id, 'rechnung' );
+	}
+
+	/**
+	 * Create the delivery note of an order (or return the existing one).
+	 *
+	 * @param int $order_id Order ID.
+	 * @return int|WP_Error Document ID.
+	 */
+	public static function create_delivery_note( $order_id ) {
+		return self::create_document( $order_id, 'lieferschein' );
+	}
+
+	/**
+	 * Create a document with the numbering lock.
+	 *
+	 * @param int    $order_id Order ID.
+	 * @param string $type     rechnung|lieferschein.
+	 * @return int|WP_Error
+	 */
+	private static function create_document( $order_id, $type ) {
 		$locked = self::lock();
 		try {
-			return self::create_unlocked( absint( $order_id ) );
+			return self::create_unlocked( absint( $order_id ), self::doc_type( $type ) );
 		} finally {
 			if ( $locked ) {
 				self::unlock();
@@ -99,34 +141,37 @@ class Infopan_Rechnung_Invoice {
 	/**
 	 * Create without lock handling.
 	 *
-	 * @param int $order_id Order ID.
+	 * @param int    $order_id Order ID.
+	 * @param string $type     rechnung|lieferschein.
 	 * @return int|WP_Error
 	 */
-	private static function create_unlocked( $order_id ) {
+	private static function create_unlocked( $order_id, $type = 'rechnung' ) {
 		global $wpdb;
 		$order = wc_get_order( $order_id );
 		if ( ! $order ) {
 			return new WP_Error( 'order_missing', __( 'The order was not found.', 'infopan-rechnung' ) );
 		}
-		$existing = self::active_invoice_id( $order_id );
+		$existing = self::active_document_id( $order_id, $type );
 		if ( $existing ) {
-			self::link_order( $order, $existing );
+			self::link_order( $order, $existing, '', $type );
 			return $existing;
 		}
 
-		$number = self::next_number();
-		$data   = self::snapshot( $order, $number );
-		// A corrected invoice after a cancellation (created in Pro) refers to the cancelled one.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
-		$prev = $wpdb->get_row( $wpdb->prepare( "SELECT invoice_number, created_at FROM %i WHERE order_id = %d AND invoice_type = 'rechnung' AND status = 'cancelled' ORDER BY id DESC LIMIT 1", self::table(), $order_id ) );
-		if ( $prev ) {
-			$data['replaces_invoice']      = (string) $prev->invoice_number;
-			$data['replaces_invoice_date'] = substr( (string) $prev->created_at, 0, 10 );
+		$number = self::next_number( $type );
+		$data   = self::snapshot( $order, $number, $type );
+		if ( 'rechnung' === $type ) {
+			// A corrected invoice after a cancellation (created in Pro) refers to the cancelled one.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+			$prev = $wpdb->get_row( $wpdb->prepare( "SELECT invoice_number, created_at FROM %i WHERE order_id = %d AND invoice_type = 'rechnung' AND status = 'cancelled' ORDER BY id DESC LIMIT 1", self::table(), $order_id ) );
+			if ( $prev ) {
+				$data['replaces_invoice']      = (string) $prev->invoice_number;
+				$data['replaces_invoice_date'] = substr( (string) $prev->created_at, 0, 10 );
+			}
 		}
 
 		$path = Infopan_Rechnung_Storage::pdf_path( $number, $order_id );
 		if ( ! self::write_pdf( $data, $path ) ) {
-			Infopan_Rechnung_Logger::log( 'order', $order_id, 'invoice_pdf_failed', 'The invoice PDF could not be written.', array( 'invoice_number' => $number ) );
+			Infopan_Rechnung_Logger::log( 'order', $order_id, 'invoice_pdf_failed', 'The invoice PDF could not be written.', array( 'invoice_number' => $number, 'type' => $type ) );
 			return new WP_Error( 'pdf_failed', __( 'The invoice PDF could not be saved. Please check that wp-content/uploads is writable.', 'infopan-rechnung' ) );
 		}
 		$hash = hash_file( 'sha256', $path );
@@ -137,7 +182,7 @@ class Infopan_Rechnung_Invoice {
 			'customer_id'    => $order->get_customer_id(),
 			'customer_name'  => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
 			'customer_email' => $order->get_billing_email(),
-			'invoice_type'   => 'rechnung',
+			'invoice_type'   => $type,
 			'status'         => 'created',
 			'paid_status'    => $order->is_paid() ? 'paid' : 'open',
 			'paid_at'        => $order->get_date_paid() ? $order->get_date_paid()->date( 'Y-m-d H:i:s' ) : null,
@@ -161,8 +206,12 @@ class Infopan_Rechnung_Invoice {
 			return new WP_Error( 'db_error', $error ? $error : __( 'The invoice could not be saved.', 'infopan-rechnung' ) );
 		}
 		$id = absint( $wpdb->insert_id );
-		Infopan_Rechnung_Logger::log( 'invoice', $id, 'invoice_created', 'Invoice created.', array( 'invoice_number' => $number, 'order_id' => $order_id, 'type' => 'rechnung', 'pdf_hash' => $hash ) );
-		self::link_order( $order, $id, $number );
+		if ( 'lieferschein' === $type ) {
+			Infopan_Rechnung_Logger::log( 'invoice', $id, 'lieferschein_created', 'Delivery note created.', array( 'invoice_number' => $number, 'order_id' => $order_id, 'type' => $type, 'pdf_hash' => $hash ) );
+		} else {
+			Infopan_Rechnung_Logger::log( 'invoice', $id, 'invoice_created', 'Invoice created.', array( 'invoice_number' => $number, 'order_id' => $order_id, 'type' => $type, 'pdf_hash' => $hash ) );
+		}
+		self::link_order( $order, $id, $number, $type );
 		return $id;
 	}
 
@@ -172,14 +221,18 @@ class Infopan_Rechnung_Invoice {
 	 * @param WC_Order $order  Order.
 	 * @param int      $id     Invoice ID.
 	 * @param string   $number Invoice number (looked up if empty).
+	 * @param string   $type   rechnung|lieferschein.
 	 */
-	public static function link_order( $order, $id, $number = '' ) {
+	public static function link_order( $order, $id, $number = '', $type = 'rechnung' ) {
 		if ( '' === $number ) {
 			$row    = self::get( $id );
 			$number = $row ? (string) $row->invoice_number : '';
 		}
 		$changed = false;
-		foreach ( array( '_imf_invoice_id' => $id, '_imf_rechnung_id' => $id, '_imf_invoice_number' => $number, '_imf_rechnung_number' => $number ) as $key => $value ) {
+		$keys    = 'lieferschein' === $type
+			? array( '_imf_lieferschein_id' => $id, '_imf_lieferschein_number' => $number )
+			: array( '_imf_invoice_id' => $id, '_imf_rechnung_id' => $id, '_imf_invoice_number' => $number, '_imf_rechnung_number' => $number );
+		foreach ( $keys as $key => $value ) {
 			if ( (string) $order->get_meta( $key ) !== (string) $value ) {
 				$order->update_meta_data( $key, $value );
 				$changed = true;
@@ -243,23 +296,26 @@ class Infopan_Rechnung_Invoice {
 	}
 
 	/**
-	 * Next invoice number. Used numbers are skipped, the counter only moves forward.
+	 * Next number of a document type. Used numbers are skipped, the counter only moves forward.
+	 * Invoices and delivery notes have their own counters and prefixes (same setting keys as Pro).
 	 *
+	 * @param string $type rechnung|lieferschein.
 	 * @return string
 	 */
-	private static function next_number() {
-		$s       = Infopan_Rechnung_Settings::get();
-		$digits  = max( 3, absint( $s['invoice_digits'] ) );
-		$next    = max( 1, absint( $s['invoice_next_number'] ) );
-		$prefix  = (string) $s['invoice_prefix'];
-		$pattern = (string) $s['invoice_number_pattern'];
-		$tries   = 0;
+	private static function next_number( $type = 'rechnung' ) {
+		$s           = Infopan_Rechnung_Settings::get();
+		$counter_key = 'lieferschein' === $type ? 'lieferschein_next_number' : 'invoice_next_number';
+		$prefix      = 'lieferschein' === $type ? (string) $s['lieferschein_prefix'] : (string) $s['invoice_prefix'];
+		$digits      = max( 3, absint( $s['invoice_digits'] ) );
+		$next        = max( 1, absint( $s[ $counter_key ] ) );
+		$pattern     = (string) $s['invoice_number_pattern'];
+		$tries       = 0;
 		do {
 			$number = self::format_number( $pattern, $prefix, $next, $digits );
 			++$next;
 			++$tries;
 		} while ( self::number_exists( $number ) && $tries < 10000 );
-		Infopan_Rechnung_Settings::update( array( 'invoice_next_number' => $next ) );
+		Infopan_Rechnung_Settings::update( array( $counter_key => $next ) );
 		return $number;
 	}
 
@@ -459,9 +515,10 @@ class Infopan_Rechnung_Invoice {
 	 *
 	 * @param WC_Order $order  Order.
 	 * @param string   $number Number.
+	 * @param string   $type   rechnung|lieferschein.
 	 * @return array
 	 */
-	private static function snapshot( $order, $number ) {
+	private static function snapshot( $order, $number, $type = 'rechnung' ) {
 		$lang         = 'de'; // Invoices of this plugin are German; other invoice languages are part of Pro.
 		$items        = array();
 		$discount_net = 0.0;
@@ -552,7 +609,7 @@ class Infopan_Rechnung_Invoice {
 			'created_with'       => 'infopan-rechnung ' . INFOPAN_RECHNUNG_VERSION,
 			'demo_mark'          => 0,
 			'invoice_number'     => $number,
-			'invoice_type'       => 'rechnung',
+			'invoice_type'       => self::doc_type( $type ),
 			'invoice_date'       => current_time( 'Y-m-d' ),
 			'order_date'         => $created ? $created->date( 'Y-m-d' ) : '',
 			'delivery_date'      => $delivery ? $delivery->date( 'Y-m-d' ) : '',
@@ -606,7 +663,7 @@ class Infopan_Rechnung_Invoice {
 			return true;
 		}
 		$data = json_decode( (string) $invoice->data_json, true );
-		if ( 'rechnung' !== $invoice->invoice_type || ! is_array( $data ) || empty( $data['items'] ) ) {
+		if ( ! in_array( $invoice->invoice_type, array( 'rechnung', 'lieferschein' ), true ) || ! is_array( $data ) || empty( $data['items'] ) ) {
 			return new WP_Error( 'snapshot_missing', __( 'The PDF file was not found and cannot be rebuilt here.', 'infopan-rechnung' ) );
 		}
 		$data['invoice_number'] = $invoice->invoice_number;
@@ -688,6 +745,11 @@ class Infopan_Rechnung_Invoice {
 				'note_small_business' => 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.',
 				'note_reverse_charge' => 'Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge). Bei Warenlieferungen: steuerfreie innergemeinschaftliche Lieferung gemäß § 4 Nr. 1b i. V. m. § 6a UStG.',
 				'note_export'         => 'Steuerfreie Ausfuhrlieferung gemäß § 4 Nr. 1a i. V. m. § 6 UStG.',
+				'ls_title'            => 'LIEFERSCHEIN',
+				'ls_number'           => 'Lieferschein Nr.',
+				'ls_invoice'          => 'Rechnung',
+				'ls_invoice_text'     => 'Die Rechnung erhalten Sie separat.',
+				'ls_address'          => 'Lieferadresse',
 			),
 			'en' => array(
 				'title'               => 'INVOICE',
@@ -732,6 +794,11 @@ class Infopan_Rechnung_Invoice {
 				'note_small_business' => 'No VAT is charged in accordance with § 19 UStG (small business regulation).',
 				'note_reverse_charge' => 'Reverse charge: the recipient of the service is liable for VAT. For goods: tax-free intra-community supply.',
 				'note_export'         => 'Tax-free export delivery.',
+				'ls_title'            => 'DELIVERY NOTE',
+				'ls_number'           => 'Delivery note no.',
+				'ls_invoice'          => 'Invoice',
+				'ls_invoice_text'     => 'You will receive the invoice separately.',
+				'ls_address'          => 'Delivery address',
 			),
 		);
 		$lang = isset( $labels[ $lang ] ) ? $lang : 'de';
@@ -757,8 +824,11 @@ class Infopan_Rechnung_Invoice {
 			return self::money( $amount, $cur, $lang );
 		};
 
+		$is_ls     = 'lieferschein' === ( $data['invoice_type'] ?? '' ); // Delivery note: no prices, delivery address.
+		$title_key = $is_ls ? 'ls_title' : 'title';
+
 		$pdf = new Infopan_Rechnung_PDF();
-		$pdf->set_title( $l( 'title' ) . ' ' . ( $data['invoice_number'] ?? '' ) );
+		$pdf->set_title( $l( $title_key ) . ' ' . ( $data['invoice_number'] ?? '' ) );
 		$pdf->add_page();
 
 		$left         = 58;
@@ -834,7 +904,7 @@ class Infopan_Rechnung_Invoice {
 
 		// Footer on every page.
 		$page_no     = 1;
-		$draw_footer = function () use ( $pdf, $c, $left, &$page_no, $data, $l ) {
+		$draw_footer = function () use ( $pdf, $c, $left, &$page_no, $data, $l, $is_ls ) {
 			$pdf->set_stroke_color( '#d1d5db' );
 			$pdf->line( $left, 105, 538, 105 );
 			$pdf->reset_color();
@@ -850,7 +920,7 @@ class Infopan_Rechnung_Invoice {
 			$pay  = ! empty( $data['paid_at'] ) ? $l( 'paid_text' ) : sprintf( $l( 'pay_within' ), max( 0, absint( $c['payment_terms_days'] ?? 14 ) ) );
 			$note = trim( (string) ( $c['footer_note'] ?? '' ) );
 			$cols = array(
-				array( $left, $l( 'terms' ), $pay ),
+				$is_ls ? array( $left, $l( 'ls_invoice' ), $l( 'ls_invoice_text' ) ) : array( $left, $l( 'terms' ), $pay ),
 				array( 245, $l( 'bank' ), $bank ? implode( "\n", $bank ) : '-' ),
 				array( 420, $l( 'note' ), '' !== $note ? $note : $l( 'thanks' ) ),
 			);
@@ -867,6 +937,9 @@ class Infopan_Rechnung_Invoice {
 
 		// Address window (DIN 5008).
 		$cu           = (array) ( $data['customer'] ?? array() );
+		if ( $is_ls && ! empty( $data['shipping_address']['address_1'] ) ) {
+			$cu = array_merge( $cu, (array) $data['shipping_address'] ); // Delivery note goes to the delivery address.
+		}
 		$seller_cc    = strtoupper( (string) ( $c['seller_country'] ?? 'DE' ) );
 		$sender_line  = implode( ' · ', array_filter( array_merge( array( $company_name ), array_slice( $address_only, 0, 3 ) ) ) );
 		$cust_lines   = array();
@@ -893,7 +966,7 @@ class Infopan_Rechnung_Invoice {
 			$pdf->text( $left, $cy, self::short( $line, 44 ), 10 );
 			$cy -= 13;
 		}
-		if ( '' !== trim( (string) ( $cu['vat_id'] ?? '' ) ) ) {
+		if ( ! $is_ls && '' !== trim( (string) ( $cu['vat_id'] ?? '' ) ) ) {
 			$cy -= 3;
 			$pdf->text( $left, $cy, $l( 'customer_vat_id' ) . ': ' . self::short( $cu['vat_id'], 24 ), 8 );
 			$cy -= 13;
@@ -911,15 +984,17 @@ class Infopan_Rechnung_Invoice {
 		if ( (int) ( $data['customer_id'] ?? 0 ) > 0 ) {
 			$meta[] = array( $l( 'customer_no' ), (string) (int) $data['customer_id'] );
 		}
-		if ( ! empty( $data['payment_method'] ) ) {
+		if ( ! $is_ls && ! empty( $data['payment_method'] ) ) {
 			$meta[] = array( $l( 'payment' ), (string) $data['payment_method'] );
 		}
-		if ( ! empty( $data['paid_at'] ) ) {
+		if ( $is_ls ) {
+			// Delivery notes show neither payment nor due date.
+		} elseif ( ! empty( $data['paid_at'] ) ) {
 			$meta[] = array( $l( 'paid' ), self::date( substr( (string) $data['paid_at'], 0, 10 ), $lang ) );
 		} elseif ( ! empty( $data['due_date'] ) ) {
 			$meta[] = array( $l( 'due' ), self::date( $data['due_date'], $lang ) );
 		}
-		if ( ! empty( $data['replaces_invoice'] ) ) {
+		if ( ! $is_ls && ! empty( $data['replaces_invoice'] ) ) {
 			$meta[] = array( $l( 'replaces' ), (string) $data['replaces_invoice'] );
 		}
 		$my = $addr_top - 8;
@@ -928,7 +1003,7 @@ class Infopan_Rechnung_Invoice {
 			$pdf->text( $addr_right + 92, $my, self::short( $m[1], 26 ), 9 );
 			$my -= 13;
 		}
-		$pdf->text( $addr_right, $my, $l( 'number' ), 9, true );
+		$pdf->text( $addr_right, $my, $l( $is_ls ? 'ls_number' : 'number' ), 9, true );
 		$pdf->set_fill_color( '#dbeafe' );
 		$pdf->rect( $addr_right + 89, $my - 5, 103, 17, 'f' );
 		$pdf->set_fill_color( $accent );
@@ -937,25 +1012,43 @@ class Infopan_Rechnung_Invoice {
 
 		$title_y = min( 468, $my - 30, $cy - 14 );
 		$pdf->set_fill_color( $secondary );
-		$pdf->text( $left, $title_y, $l( 'title' ), 18, true );
+		$pdf->text( $left, $title_y, $l( $title_key ), 18, true );
 		$pdf->reset_color();
 
 		// Items.
 		$items          = array_values( (array) ( $data['items'] ?? array() ) );
+		if ( $is_ls ) {
+			$items = array_values(
+				array_filter(
+					$items,
+					function ( $it ) {
+						return 'product' === ( $it['line_type'] ?? 'product' ); // Delivery note: products only (no shipping or fees).
+					}
+				)
+			);
+		}
 		$incl           = 1 === (int) ( $data['prices_include_tax'] ?? 1 );
 		$small_business = 'yes' === ( $c['small_business'] ?? 'no' );
 		$table_y        = $title_y - 28;
-		$col            = array(
-			'pos'     => $left + 6,
-			'sku'     => $left + 30,
-			'name'    => $left + 96,
-			'qty_r'   => 352,
-			'vat_r'   => 392,
-			'unit_r'  => 462,
-			'total_r' => 534,
-		);
+		$col            = $is_ls
+			? array(
+				'pos'   => $left + 6,
+				'sku'   => $left + 34,
+				'name'  => $left + 112,
+				'qty_r' => 534,
+			)
+			: array(
+				'pos'     => $left + 6,
+				'sku'     => $left + 30,
+				'name'    => $left + 96,
+				'qty_r'   => 352,
+				'vat_r'   => 392,
+				'unit_r'  => 462,
+				'total_r' => 534,
+			);
+		$name_chars     = $is_ls ? 62 : 40;
 		$price_word     = $small_business ? '' : ( $incl ? $l( 'gross_word' ) : $l( 'net_word' ) );
-		$header         = function ( $y ) use ( $pdf, $accent, $left, $col, $price_word, $l ) {
+		$header         = function ( $y ) use ( $pdf, $accent, $left, $col, $price_word, $l, $is_ls ) {
 			$pdf->set_fill_color( $accent );
 			$pdf->rect( $left, $y, 538 - $left, 20, 'f' );
 			$pdf->set_fill_color( '#ffffff' );
@@ -963,17 +1056,19 @@ class Infopan_Rechnung_Invoice {
 			$pdf->text( $col['sku'], $y + 7, $l( 'sku' ), 8, true );
 			$pdf->text( $col['name'], $y + 7, $l( 'item' ), 8, true );
 			$pdf->text_right( $col['qty_r'], $y + 7, $l( 'qty' ), 8, true );
-			$pdf->text_right( $col['vat_r'], $y + 7, $l( 'vat' ), 8, true );
-			$pdf->text_right( $col['unit_r'], $y + 7, $l( 'unit' ), 8, true );
-			$pdf->text_right( $col['total_r'], $y + 7, '' !== $price_word ? $l( 'total' ) . ' (' . $price_word . ')' : $l( 'total' ), 8, true );
+			if ( ! $is_ls ) {
+				$pdf->text_right( $col['vat_r'], $y + 7, $l( 'vat' ), 8, true );
+				$pdf->text_right( $col['unit_r'], $y + 7, $l( 'unit' ), 8, true );
+				$pdf->text_right( $col['total_r'], $y + 7, '' !== $price_word ? $l( 'total' ) . ' (' . $price_word . ')' : $l( 'total' ), 8, true );
+			}
 			$pdf->reset_color();
 		};
-		$new_page       = function () use ( $pdf, $left, $secondary, $data, &$page_no, $draw_footer, $l ) {
+		$new_page       = function () use ( $pdf, $left, $secondary, $data, &$page_no, $draw_footer, $l, $title_key ) {
 			$draw_footer();
 			$pdf->add_page();
 			++$page_no;
 			$pdf->set_fill_color( $secondary );
-			$pdf->text( $left, 800, $l( 'title' ) . ' ' . (string) ( $data['invoice_number'] ?? '' ) . ' – ' . $l( 'continued' ), 12, true );
+			$pdf->text( $left, 800, $l( $title_key ) . ' ' . (string) ( $data['invoice_number'] ?? '' ) . ' – ' . $l( 'continued' ), 12, true );
 			$pdf->text_right( 538, 800, $l( 'page' ) . ' ' . $page_no, 9 );
 			$pdf->reset_color();
 			return 770;
@@ -984,7 +1079,7 @@ class Infopan_Rechnung_Invoice {
 		$pos    = 1;
 		$bottom = 130;
 		foreach ( $items as $item ) {
-			$name_lines = self::wrap( (string) ( $item['name'] ?? '' ), 40, 3 );
+			$name_lines = self::wrap( (string) ( $item['name'] ?? '' ), $name_chars, 3 );
 			$name_lines = $name_lines ? $name_lines : array( '' );
 			$row_h      = 10 + 10 * count( $name_lines );
 			if ( $row_y - $row_h < $bottom ) {
@@ -1007,9 +1102,11 @@ class Infopan_Rechnung_Invoice {
 				$ly -= 10;
 			}
 			$pdf->text_right( $col['qty_r'], $row_y, $qty_txt, 9 );
-			$pdf->text_right( $col['vat_r'], $row_y, $small_business ? '-' : self::pct( $rate, $lang ), 9 );
-			$pdf->text_right( $col['unit_r'], $row_y, $money( $unit ), 9 );
-			$pdf->text_right( $col['total_r'], $row_y, $money( $line ), 9 );
+			if ( ! $is_ls ) {
+				$pdf->text_right( $col['vat_r'], $row_y, $small_business ? '-' : self::pct( $rate, $lang ), 9 );
+				$pdf->text_right( $col['unit_r'], $row_y, $money( $unit ), 9 );
+				$pdf->text_right( $col['total_r'], $row_y, $money( $line ), 9 );
+			}
 			$row_y -= $row_h;
 			$pdf->set_stroke_color( '#e5e7eb' );
 			$pdf->line( $left, $row_y + 12, 538, $row_y + 12 );
@@ -1019,6 +1116,11 @@ class Infopan_Rechnung_Invoice {
 		$pdf->set_stroke_color( $accent );
 		$pdf->line( $left, $row_y + 12, 538, $row_y + 12 );
 		$pdf->reset_color();
+
+		if ( $is_ls ) {
+			$draw_footer();
+			return $pdf->render();
+		}
 
 		// Totals: discount, net and VAT per rate, gross.
 		$totals    = (array) ( $data['totals'] ?? array() );

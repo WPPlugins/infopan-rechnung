@@ -43,6 +43,7 @@ class Infopan_Rechnung_WooCommerce {
 		add_filter( 'woocommerce_shop_order_list_table_columns', array( __CLASS__, 'order_column' ), 30 );
 		add_action( 'woocommerce_shop_order_list_table_custom_column', array( __CLASS__, 'render_hpos_column' ), 30, 2 );
 		add_action( 'admin_post_infopan_rechnung_create', array( __CLASS__, 'admin_create' ) );
+		add_action( 'admin_post_infopan_rechnung_create_ls', array( __CLASS__, 'admin_create_delivery_note' ) );
 		add_action( 'admin_post_infopan_rechnung_send', array( __CLASS__, 'admin_send' ) );
 	}
 
@@ -499,7 +500,22 @@ class Infopan_Rechnung_WooCommerce {
 			echo '<p><a class="button button-primary" href="' . esc_url( self::create_url( $order->get_id(), true ) ) . '">' . esc_html__( 'Create and send', 'infopan-rechnung' ) . '</a> ';
 			echo '<a class="button" href="' . esc_url( self::create_url( $order->get_id(), false ) ) . '">' . esc_html__( 'Create only', 'infopan-rechnung' ) . '</a></p>';
 		}
-		$others = Infopan_Rechnung_Admin::other_documents( $order->get_id(), $invoice_id );
+		// Delivery note (no prices; own number range).
+		$ls_id = Infopan_Rechnung_Invoice::active_document_id( $order->get_id(), 'lieferschein' );
+		echo '<hr><p><strong>' . esc_html__( 'Delivery note', 'infopan-rechnung' ) . '</strong></p>';
+		if ( $ls_id ) {
+			$ls = Infopan_Rechnung_Invoice::get( $ls_id );
+			echo '<p>' . esc_html( $ls->invoice_number ) . ' · ' . esc_html( mysql2date( get_option( 'date_format' ), $ls->created_at ) ) . '</p>';
+			echo '<p><a class="button" href="' . esc_url( Infopan_Rechnung_Admin::download_url( $ls_id ) ) . '">' . esc_html__( 'Download PDF', 'infopan-rechnung' ) . '</a></p>';
+		} else {
+			echo '<p><a class="button" href="' . esc_url( self::create_ls_url( $order->get_id() ) ) . '">' . esc_html__( 'Create delivery note', 'infopan-rechnung' ) . '</a></p>';
+		}
+		$others = array_filter(
+			Infopan_Rechnung_Admin::other_documents( $order->get_id(), $invoice_id ),
+			function ( $doc ) use ( $ls_id ) {
+				return (int) $doc->id !== (int) $ls_id;
+			}
+		);
 		if ( $others ) {
 			echo '<p class="description">' . esc_html__( 'Further documents of this order:', 'infopan-rechnung' ) . '</p><ul>';
 			foreach ( $others as $doc ) {
@@ -528,6 +544,43 @@ class Infopan_Rechnung_WooCommerce {
 	 */
 	public static function send_url( $invoice_id ) {
 		return wp_nonce_url( admin_url( 'admin-post.php?action=infopan_rechnung_send&id=' . absint( $invoice_id ) ), 'infopan_rechnung_send_' . absint( $invoice_id ) );
+	}
+
+	/**
+	 * Create URL for a delivery note.
+	 *
+	 * @param int $order_id Order ID.
+	 * @return string
+	 */
+	public static function create_ls_url( $order_id ) {
+		return wp_nonce_url( admin_url( 'admin-post.php?action=infopan_rechnung_create_ls&order_id=' . absint( $order_id ) ), 'infopan_rechnung_create_ls_' . absint( $order_id ) );
+	}
+
+	/**
+	 * Create a delivery note from the order screen.
+	 */
+	public static function admin_create_delivery_note() {
+		$order_id = isset( $_GET['order_id'] ) ? absint( $_GET['order_id'] ) : 0;
+		check_admin_referer( 'infopan_rechnung_create_ls_' . $order_id );
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'infopan-rechnung' ), '', array( 'response' => 403 ) );
+		}
+		$order = wc_get_order( $order_id );
+		if ( ! $order ) {
+			wp_die( esc_html__( 'The order was not found.', 'infopan-rechnung' ) );
+		}
+		$id = Infopan_Rechnung_Invoice::create_delivery_note( $order_id );
+		if ( is_wp_error( $id ) ) {
+			Infopan_Rechnung_Admin::flash( 'error', $id->get_error_message() );
+		} else {
+			$doc = Infopan_Rechnung_Invoice::get( $id );
+			/* translators: %s: delivery note number */
+			Infopan_Rechnung_Admin::flash( 'success', sprintf( __( 'Delivery note %s was created.', 'infopan-rechnung' ), $doc->invoice_number ) );
+			/* translators: %s: delivery note number */
+			wc_get_order( $order_id )->add_order_note( sprintf( __( 'Delivery note %s created.', 'infopan-rechnung' ), $doc->invoice_number ), false, true );
+		}
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=wc-orders' ) );
+		exit;
 	}
 
 	/**

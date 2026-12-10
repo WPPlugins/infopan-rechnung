@@ -450,6 +450,14 @@ class Infopan_Rechnung_Admin {
 		echo '<p class="description">' . esc_html( sprintf( __( 'Next invoice: %s. You can continue an existing number range; numbers that were already used are skipped and the counter never goes back.', 'infopan-rechnung' ), Infopan_Rechnung_Invoice::format_number( $s['invoice_number_pattern'], $s['invoice_prefix'], max( 1, absint( $s['invoice_next_number'] ) ), max( 3, absint( $s['invoice_digits'] ) ) ) ) ) . '</p>';
 		echo '</td></tr></table>';
 
+		echo '<h2>' . esc_html__( 'Delivery notes', 'infopan-rechnung' ) . '</h2><table class="form-table" role="presentation">';
+		self::field( 'lieferschein_prefix', __( 'Prefix', 'infopan-rechnung' ), $s, 'text', __( 'Delivery notes have their own number range in the same format as invoices.', 'infopan-rechnung' ) );
+		echo '<tr><th scope="row"><label for="infopan-rechnung-lieferschein_start_number">' . esc_html__( 'Next number', 'infopan-rechnung' ) . '</label></th><td>';
+		echo '<input class="small-text" type="number" min="1" id="infopan-rechnung-lieferschein_start_number" name="infopan_rechnung[lieferschein_start_number]" value="' . esc_attr( (string) max( 1, absint( $s['lieferschein_next_number'] ) ) ) . '">';
+		/* translators: %s: next delivery note number */
+		echo '<p class="description">' . esc_html( sprintf( __( 'Next delivery note: %s. Delivery notes are created in the order screen and show no prices.', 'infopan-rechnung' ), Infopan_Rechnung_Invoice::format_number( $s['invoice_number_pattern'], $s['lieferschein_prefix'], max( 1, absint( $s['lieferschein_next_number'] ) ), max( 3, absint( $s['invoice_digits'] ) ) ) ) ) . '</p>';
+		echo '</td></tr></table>';
+
 		echo '<h2>' . esc_html__( 'Layout', 'infopan-rechnung' ) . '</h2><table class="form-table" role="presentation">';
 		echo '<tr><th scope="row"><label for="infopan-rechnung-accent">' . esc_html__( 'Accent color', 'infopan-rechnung' ) . '</label></th><td><input type="text" class="infopan-rechnung-color" id="infopan-rechnung-accent" name="infopan_rechnung[pdf_accent_color]" value="' . esc_attr( $s['pdf_accent_color'] ) . '"></td></tr>';
 		echo '<tr><th scope="row"><label for="infopan-rechnung-secondary">' . esc_html__( 'Text color of headings', 'infopan-rechnung' ) . '</label></th><td><input type="text" class="infopan-rechnung-color" id="infopan-rechnung-secondary" name="infopan_rechnung[pdf_secondary_color]" value="' . esc_attr( $s['pdf_secondary_color'] ) . '"></td></tr>';
@@ -495,7 +503,7 @@ class Infopan_Rechnung_Admin {
 
 		echo '<aside class="infopan-rechnung-side"><div class="infopan-rechnung-card infopan-rechnung-pro">';
 		echo '<h3>Infopan Rechnung Pro</h3>';
-		echo '<p>' . esc_html__( 'A separate plugin that adds credit notes and cancellations, e-invoices (XRechnung, ZUGFeRD), DATEV export, bulk download and exports, payment reminders, quotes and delivery notes, prepayment invoices, invoices in more languages and invoices in the customer account.', 'infopan-rechnung' ) . '</p>';
+		echo '<p>' . esc_html__( 'A separate plugin that adds credit notes and cancellations, e-invoices (XRechnung, ZUGFeRD), DATEV export, bulk download and exports, payment reminders, quotes, prepayment invoices, invoices in more languages and invoices in the customer account.', 'infopan-rechnung' ) . '</p>';
 		echo '<p><em>' . esc_html__( 'Your invoices, numbers and settings stay as they are.', 'infopan-rechnung' ) . '</em></p>';
 		echo '<p><a class="button" href="' . esc_url( self::pro_link( 'pro-box' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Learn more about Pro', 'infopan-rechnung' ) . '</a></p>';
 		echo '</div></aside></div>';

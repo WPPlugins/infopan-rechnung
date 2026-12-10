@@ -59,6 +59,8 @@ class Infopan_Rechnung_Settings {
 			'invoice_digits'          => 5,
 			'invoice_start_number'    => 1,
 			'invoice_next_number'     => 1,
+			'lieferschein_prefix'     => 'LS-',
+			'lieferschein_next_number' => 1,
 			'pdf_template'            => 'modern',
 			'pdf_accent_color'        => '#2563eb',
 			'pdf_secondary_color'     => '#1f2937',
@@ -146,6 +148,13 @@ class Infopan_Rechnung_Settings {
 		$start                        = isset( $input['invoice_start_number'] ) ? max( 1, absint( $input['invoice_start_number'] ) ) : $old_next;
 		$out['invoice_start_number']  = $start;
 		$out['invoice_next_number']   = max( $old_next, $start );
+
+		// Delivery notes: own prefix and counter (same keys as Pro); the counter also only moves forward.
+		$ls_prefix                       = isset( $input['lieferschein_prefix'] ) ? sanitize_text_field( $input['lieferschein_prefix'] ) : (string) $old['lieferschein_prefix'];
+		$out['lieferschein_prefix']      = '' !== $ls_prefix ? $ls_prefix : 'LS-';
+		$ls_old                          = max( 1, absint( $old['lieferschein_next_number'] ) );
+		$ls_start                        = isset( $input['lieferschein_start_number'] ) ? max( 1, absint( $input['lieferschein_start_number'] ) ) : $ls_old;
+		$out['lieferschein_next_number'] = max( $ls_old, $ls_start );
 
 		$accent                     = isset( $input['pdf_accent_color'] ) ? sanitize_hex_color( $input['pdf_accent_color'] ) : '';
 		$out['pdf_accent_color']    = $accent ? $accent : '#2563eb';

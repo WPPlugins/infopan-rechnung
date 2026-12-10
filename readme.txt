@@ -5,7 +5,7 @@ Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ Infopan Rechnung creates an invoice for your WooCommerce orders – without manu
 
 * PDF invoice for every WooCommerce order – automatically when the payment arrives or the order status changes, or with one click in the order list
 * Sequential invoice numbers with your own prefix and format; you can continue an existing number range
+* Delivery notes (Lieferschein) without prices, with their own number range and the delivery address
 * VAT shown per tax rate, discounts and shipping shown separately
 * Notes for small businesses (§ 19 UStG), reverse charge for EU business customers and tax-free exports
 * Optional VAT ID field at checkout (classic and block checkout)
@@ -31,7 +32,7 @@ There is no limit on the number of orders or invoices. All features in this plug
 
 = Infopan Rechnung Pro (separate plugin) =
 
-If your shop needs more, Infopan Rechnung Pro is available as a separate, paid plugin. It adds credit notes and cancellation invoices, e-invoices in XRechnung and ZUGFeRD format, DATEV and CSV export, bulk download (ZIP) and bulk actions, payment reminders, quotes and delivery notes, prepayment invoices, invoices in more languages, invoices in the customer account, invoice search, an activity log and multiple templates. When you switch, your existing invoices, numbers and settings stay as they are.
+If your shop needs more, Infopan Rechnung Pro is available as a separate, paid plugin. It adds credit notes and cancellation invoices, e-invoices in XRechnung and ZUGFeRD format, DATEV and CSV export, bulk download (ZIP) and bulk actions, payment reminders, quotes, prepayment invoices, invoices in more languages, invoices in the customer account, invoice search, an activity log and multiple templates. When you switch, your existing invoices, numbers and settings stay as they are.
 
 [Learn more about Infopan Rechnung Pro](https://infopan.de/programme/rechnung/?utm_source=wporg&utm_medium=readme&utm_campaign=infopan-rechnung&utm_content=description)
 
@@ -97,6 +98,9 @@ The invoices are always printed in German. The admin screens are translated thro
 5. The invoice box on the order screen.
 
 == Changelog ==
+
+= 1.0.2 =
+* New: delivery notes (Lieferschein) – created in the order screen, without prices, with their own number range (prefix LS-) and the delivery address.
 
 = 1.0.1 =
 * First release on WordPress.org.
