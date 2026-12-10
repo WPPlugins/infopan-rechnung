@@ -20,6 +20,11 @@ class Infopan_Rechnung_Admin {
 	const PRO_URL = 'https://infopan.de/programme/rechnung/';
 
 	/**
+	 * Our plugins on WordPress.org (author profile).
+	 */
+	const MORE_PLUGINS_URL = 'https://profiles.wordpress.org/ozkaya32/#content-plugins';
+
+	/**
 	 * Register hooks.
 	 */
 	public static function init() {
@@ -30,6 +35,7 @@ class Infopan_Rechnung_Admin {
 		add_action( 'admin_post_infopan_rechnung_pdf', array( __CLASS__, 'download' ) );
 		add_action( 'admin_post_infopan_rechnung_preview', array( __CLASS__, 'preview' ) );
 		add_action( 'admin_post_infopan_rechnung_info_card', array( __CLASS__, 'toggle_info_card' ) );
+		add_action( 'admin_post_infopan_rechnung_more_plugins', array( __CLASS__, 'hide_more_plugins' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( INFOPAN_RECHNUNG_FILE ), array( __CLASS__, 'action_links' ) );
 	}
 
@@ -242,6 +248,19 @@ class Infopan_Rechnung_Admin {
 		}
 		update_option( 'infopan_rechnung_hide_info_card', 'yes', false );
 		wp_safe_redirect( self::url( 'invoices' ) );
+		exit;
+	}
+
+	/**
+	 * Hide the "More plugins by Infopan" line on the settings page.
+	 */
+	public static function hide_more_plugins() {
+		check_admin_referer( 'infopan_rechnung_more_plugins' );
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'infopan-rechnung' ), '', array( 'response' => 403 ) );
+		}
+		update_option( 'infopan_rechnung_hide_more_plugins', 'yes', false );
+		wp_safe_redirect( self::url( 'settings' ) );
 		exit;
 	}
 
@@ -506,6 +525,10 @@ class Infopan_Rechnung_Admin {
 		echo '<p>' . esc_html__( 'A separate plugin that adds credit notes and cancellations, e-invoices (XRechnung, ZUGFeRD), DATEV export, bulk download and exports, payment reminders, quotes, prepayment invoices, invoices in more languages and invoices in the customer account.', 'infopan-rechnung' ) . '</p>';
 		echo '<p><em>' . esc_html__( 'Your invoices, numbers and settings stay as they are.', 'infopan-rechnung' ) . '</em></p>';
 		echo '<p><a class="button" href="' . esc_url( self::pro_link( 'pro-box' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Learn more about Pro', 'infopan-rechnung' ) . '</a></p>';
+		if ( 'yes' !== get_option( 'infopan_rechnung_hide_more_plugins', 'no' ) ) {
+			$hide = wp_nonce_url( admin_url( 'admin-post.php?action=infopan_rechnung_more_plugins' ), 'infopan_rechnung_more_plugins' );
+			echo '<p class="infopan-rechnung-more"><a href="' . esc_url( self::MORE_PLUGINS_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'More plugins by Infopan', 'infopan-rechnung' ) . ' &rarr;</a> &middot; <a href="' . esc_url( $hide ) . '">' . esc_html__( 'Hide', 'infopan-rechnung' ) . '</a></p>';
+		}
 		echo '</div></aside></div>';
 	}
 }

@@ -3,7 +3,7 @@
  * Plugin Name:       Infopan Rechnung – Invoices for WooCommerce
  * Plugin URI:        https://infopan.de/programme/rechnung/
  * Description:       Creates a PDF invoice for every WooCommerce order: sequential invoice numbers, VAT per rate, invoice attached to the order email, one clean template with your logo.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'INFOPAN_RECHNUNG_VERSION', '1.0.2' );
+define( 'INFOPAN_RECHNUNG_VERSION', '1.0.3' );
 define( 'INFOPAN_RECHNUNG_FILE', __FILE__ );
 define( 'INFOPAN_RECHNUNG_PATH', plugin_dir_path( __FILE__ ) );
 define( 'INFOPAN_RECHNUNG_URL', plugin_dir_url( __FILE__ ) );

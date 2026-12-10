@@ -12,6 +12,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 delete_option( 'infopan_rechnung_version' );
 delete_option( 'infopan_rechnung_hide_info_card' );
+delete_option( 'infopan_rechnung_hide_more_plugins' );
 delete_option( 'infopan_rechnung_flush_rewrite' );
 
 $infopan_rechnung_delete = get_option( 'infopan_rechnung_delete_data', 'no' );

@@ -5,7 +5,7 @@ Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -98,6 +98,9 @@ The invoices are always printed in German. The admin screens are translated thro
 5. The invoice box on the order screen.
 
 == Changelog ==
+
+= 1.0.3 =
+* Settings page: a small link to our other plugins on WordPress.org, which can be hidden.
 
 = 1.0.2 =
 * New: delivery notes (Lieferschein) – created in the order screen, without prices, with their own number range (prefix LS-) and the delivery address.
