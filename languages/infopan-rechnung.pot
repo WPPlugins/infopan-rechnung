@@ -1,0 +1,595 @@
+# Copyright (C) 2026 Infopan
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Infopan Rechnung – Invoices for WooCommerce 1.0.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/infopan-rechnung\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-21T23:56:45+01:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: infopan-rechnung\n"
+
+#. Plugin Name of the plugin
+#: infopan-rechnung.php
+msgid "Infopan Rechnung – Invoices for WooCommerce"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: infopan-rechnung.php
+msgid "https://infopan.de/programme/rechnung/"
+msgstr ""
+
+#. Description of the plugin
+#: infopan-rechnung.php
+msgid "Creates a PDF invoice for every WooCommerce order: sequential invoice numbers, VAT per rate, invoice attached to the order email, one clean template with your logo."
+msgstr ""
+
+#. Author of the plugin
+#: infopan-rechnung.php
+msgid "Infopan"
+msgstr ""
+
+#. Author URI of the plugin
+#: infopan-rechnung.php
+msgid "https://infopan.de/"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:40
+#: includes/class-infopan-rechnung-admin.php:257
+#: includes/class-infopan-rechnung-admin.php:262
+msgid "Invoices"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:50
+#: includes/class-infopan-rechnung-admin.php:258
+msgid "Settings"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:96
+#: includes/class-infopan-rechnung-admin.php:419
+msgid "Choose logo"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:97
+msgid "Use this image"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:135
+#: includes/class-infopan-rechnung-woocommerce.php:467
+#: includes/class-infopan-rechnung-woocommerce.php:601
+#: includes/class-infopan-rechnung-woocommerce.php:605
+#: includes/class-infopan-rechnung-woocommerce.php:652
+msgid "Invoice"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:136
+msgid "Cancellation"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:137
+msgid "Credit note"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:138
+msgid "Quote"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:139
+msgid "Delivery note"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:140
+msgid "Payment reminder"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:165
+#: includes/class-infopan-rechnung-admin.php:182
+#: includes/class-infopan-rechnung-admin.php:224
+#: includes/class-infopan-rechnung-admin.php:241
+#: includes/class-infopan-rechnung-woocommerce.php:540
+#: includes/class-infopan-rechnung-woocommerce.php:577
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:230
+msgid "Settings saved."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:285
+msgid "Need more? Pro is available as a separate plugin."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:285
+msgid "Compare free and Pro"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:288
+msgid "Hide"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:293
+msgid "No invoices yet. Invoices are created automatically for new orders, or with “+ Invoice” in the order list."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:297
+#: includes/class-infopan-rechnung-admin.php:315
+msgid "Number"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:297
+#: includes/class-infopan-rechnung-admin.php:316
+msgid "Type"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:297
+#: includes/class-infopan-rechnung-admin.php:317
+msgid "Date"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:297
+#: includes/class-infopan-rechnung-admin.php:318
+msgid "Order"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:297
+#: includes/class-infopan-rechnung-admin.php:319
+msgid "Customer"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:297
+#: includes/class-infopan-rechnung-admin.php:320
+msgid "Total"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:297
+#: includes/class-infopan-rechnung-admin.php:321
+msgid "Status"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:308
+msgid "Cancelled"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:310
+msgid "Paid"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:310
+msgid "Open"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:409
+msgid "Company"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:410
+msgid "Company name"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:411
+msgid "Owner / managing director"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:411
+msgid "Optional, printed below the logo."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:412
+msgid "Address"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:412
+msgid "Street, postcode and city. Empty: the WooCommerce store address is used."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:413
+msgid "E-mail"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:414
+msgid "Phone"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:415
+msgid "Website"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:416
+msgid "Logo"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:420
+msgid "Remove"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:421
+msgid "JPEG or PNG from the media library."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:422
+msgid "Show logo"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:422
+msgid "Print the logo on the invoice"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:423
+msgid "Logo width"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:423
+msgid "In pixels (80–400)."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:426
+msgid "Tax"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:427
+#: includes/class-infopan-rechnung-woocommerce.php:484
+msgid "VAT ID"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:427
+msgid "German invoices need the VAT ID or the tax number of the seller."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:428
+msgid "Tax number"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:429
+msgid "Small business"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:429
+msgid "No VAT is shown on the invoice (§ 19 UStG)."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:430
+msgid "Small business note"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:430
+msgid "Empty: standard text."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:431
+msgid "Reverse charge note"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:431
+msgid "Printed for EU business customers with a VAT ID and no VAT. Empty: standard text."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:432
+msgid "Export note"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:432
+msgid "Printed for customers outside the EU without VAT. Empty: standard text."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:433
+msgid "VAT ID at checkout"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:433
+msgid "Show an optional VAT ID field for business customers"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:436
+msgid "Payment"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:437
+msgid "Bank"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:440
+msgid "Payment term (days)"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:443
+msgid "Invoice numbers"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:444
+msgid "Prefix"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:445
+msgid "Format"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:445
+msgid "Placeholders: {prefix} {year} {y} {month} {day} {number} {raw_number}"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:446
+msgid "Digits"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:447
+msgid "Next number"
+msgstr ""
+
+#. translators: %s: next invoice number
+#: includes/class-infopan-rechnung-admin.php:450
+#, php-format
+msgid "Next invoice: %s. You can continue an existing number range; numbers that were already used are skipped and the counter never goes back."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:453
+msgid "Layout"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:454
+msgid "Accent color"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:455
+msgid "Text color of headings"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:456
+msgid "Note in the footer"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:456
+msgid "Empty: a short thank-you text."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:457
+msgid "Preview"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:457
+msgid "Open sample PDF"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:457
+msgid "Uses the saved settings. No number is used."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:460
+msgid "Automation and e-mail"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:462
+msgid "Payment received"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:463
+msgid "Order status “Processing”"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:464
+msgid "Order status “Completed”"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:467
+msgid "Do nothing"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:468
+msgid "Create invoice"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:469
+msgid "Create invoice and send it"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:478
+msgid "Each order gets only one invoice. When WooCommerce sends its order e-mail at the same moment, the invoice is attached to it; otherwise it is sent in its own e-mail."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:479
+msgid "Send invoices"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:479
+msgid "Send invoices to customers by e-mail"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:480
+msgid "Subject"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:480
+msgid "Empty: standard text in the invoice language."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:481
+msgid "Text"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:481
+msgid "Placeholders: {customer_name} {invoice_number} {order_number} {order_date} {total} {payment_method} {company_name}"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:482
+msgid "Sender name"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:483
+msgid "Sender address"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:484
+msgid "Reply-to address"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:487
+msgid "Plugin"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:488
+msgid "Information card"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:488
+msgid "Show the information card about Pro above the invoice list"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:489
+msgid "Uninstall"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:489
+msgid "Delete all invoices, PDF files and settings when the plugin is deleted"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:490
+msgid "Off by default. Invoices usually have to be kept for several years. Nothing is deleted while Infopan Rechnung Pro is installed."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:493
+msgid "Save settings"
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:498
+msgid "A separate plugin that adds credit notes and cancellations, e-invoices (XRechnung, ZUGFeRD), DATEV export, bulk download and exports, payment reminders, quotes and delivery notes, prepayment invoices, invoices in more languages and invoices in the customer account."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:499
+msgid "Your invoices, numbers and settings stay as they are."
+msgstr ""
+
+#: includes/class-infopan-rechnung-admin.php:500
+msgid "Learn more about Pro"
+msgstr ""
+
+#: includes/class-infopan-rechnung-invoice.php:109
+#: includes/class-infopan-rechnung-woocommerce.php:545
+msgid "The order was not found."
+msgstr ""
+
+#: includes/class-infopan-rechnung-invoice.php:130
+msgid "The invoice PDF could not be saved. Please check that wp-content/uploads is writable."
+msgstr ""
+
+#: includes/class-infopan-rechnung-invoice.php:161
+msgid "The invoice could not be saved."
+msgstr ""
+
+#: includes/class-infopan-rechnung-invoice.php:598
+#: includes/class-infopan-rechnung-woocommerce.php:582
+msgid "The document was not found."
+msgstr ""
+
+#: includes/class-infopan-rechnung-invoice.php:610
+msgid "The PDF file was not found and cannot be rebuilt here."
+msgstr ""
+
+#: includes/class-infopan-rechnung-invoice.php:619
+msgid "The PDF file could not be saved."
+msgstr ""
+
+#: includes/class-infopan-rechnung-storage.php:181
+msgid "The PDF file was not found."
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:373
+msgid "Please check the VAT ID (for example DE123456789)."
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:386
+#: includes/class-infopan-rechnung-woocommerce.php:435
+#: includes/class-infopan-rechnung-woocommerce.php:436
+msgid "VAT ID (optional, for businesses)"
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:491
+#: includes/class-infopan-rechnung-woocommerce.php:649
+msgid "Sent to the customer by e-mail."
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:493
+#: includes/class-infopan-rechnung-woocommerce.php:585
+msgid "The e-mail could not be sent."
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:495
+#: includes/class-infopan-rechnung-woocommerce.php:647
+msgid "Download PDF"
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:496
+msgid "Send again"
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:496
+msgid "Send by e-mail"
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:498
+msgid "No invoice yet."
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:499
+#: includes/class-infopan-rechnung-woocommerce.php:652
+msgid "Create and send"
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:500
+msgid "Create only"
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:504
+msgid "Further documents of this order:"
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:506
+msgid "cancelled"
+msgstr ""
+
+#. translators: %s: invoice number
+#: includes/class-infopan-rechnung-woocommerce.php:558
+#, php-format
+msgid "Invoice %s was created and sent to the customer."
+msgstr ""
+
+#. translators: %s: invoice number
+#: includes/class-infopan-rechnung-woocommerce.php:558
+#, php-format
+msgid "Invoice %s was created, but the e-mail could not be sent."
+msgstr ""
+
+#. translators: %s: invoice number
+#: includes/class-infopan-rechnung-woocommerce.php:561
+#, php-format
+msgid "Invoice %s was created."
+msgstr ""
+
+#. translators: %s: invoice number
+#: includes/class-infopan-rechnung-woocommerce.php:564
+#, php-format
+msgid "Invoice %s created."
+msgstr ""
+
+#: includes/class-infopan-rechnung-woocommerce.php:585
+msgid "The invoice was sent by e-mail."
+msgstr ""
+
+#: infopan-rechnung.php:57
+msgid "Infopan Rechnung Pro is active. Pro already uses your invoices, invoice numbers and settings, so the free plugin is not needed at the same time."
+msgstr ""
+
+#: infopan-rechnung.php:58
+msgid "Plugin not activated"
+msgstr ""
+
+#: infopan-rechnung.php:133
+msgid "Infopan Rechnung Pro is active, so the free plugin “Infopan Rechnung” was deactivated. Your invoices, invoice numbers and settings stay as they are."
+msgstr ""
+
+#: infopan-rechnung.php:143
+msgid "Infopan Rechnung needs WooCommerce. Please install and activate WooCommerce."
+msgstr ""

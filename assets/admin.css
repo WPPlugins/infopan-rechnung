@@ -1,0 +1,31 @@
+/* Infopan Rechnung – admin */
+.infopan-rechnung .nav-tab-wrapper { margin-bottom: 16px; }
+.infopan-rechnung-layout { display: flex; gap: 24px; align-items: flex-start; }
+.infopan-rechnung-main { flex: 1 1 auto; min-width: 0; }
+.infopan-rechnung-side { flex: 0 0 280px; position: sticky; top: 48px; }
+.infopan-rechnung-card { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 12px 16px; }
+.infopan-rechnung-pro h3 { margin: 4px 0 8px; }
+.infopan-rechnung-info { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 16px; }
+.infopan-rechnung-info p { margin: 0; }
+.infopan-rechnung-info form { margin: 0; }
+.infopan-rechnung-empty { background: #fff; border: 1px dashed #c3c4c7; border-radius: 8px; padding: 24px; text-align: center; color: #50575e; }
+.infopan-rechnung-table td { vertical-align: middle; }
+.infopan-rechnung-logo-preview img { max-width: 220px; max-height: 90px; display: block; margin-bottom: 8px; border: 1px solid #dcdcde; padding: 4px; background: #fff; }
+.infopan-rechnung-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; text-decoration: none; white-space: nowrap; }
+.infopan-rechnung-badge.is-created { background: #edfaef; color: #00611a; border: 1px solid #b8e6bf; }
+.infopan-rechnung-badge.is-missing { background: #f0f6fc; color: #135e96; border: 1px solid #c5d9ed; }
+.infopan-rechnung-ok { color: #00611a; }
+.infopan-rechnung-warn { color: #b32d2e; }
+#infopan_rechnung_order ul { margin: 4px 0 0 16px; list-style: disc; }
+
+@media ( max-width: 960px ) {
+	.infopan-rechnung-layout { flex-direction: column; }
+	.infopan-rechnung-side { position: static; flex-basis: auto; width: 100%; }
+}
+@media ( max-width: 600px ) {
+	.infopan-rechnung-table thead { display: none; }
+	.infopan-rechnung-table tr { display: block; border-bottom: 1px solid #dcdcde; padding: 6px 0; }
+	.infopan-rechnung-table td { display: flex; justify-content: space-between; gap: 12px; padding: 4px 10px; }
+	.infopan-rechnung-table td[data-label]::before { content: attr(data-label); font-weight: 600; color: #50575e; }
+	.infopan-rechnung-info { flex-direction: column; align-items: flex-start; }
+}
